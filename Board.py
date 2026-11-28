@@ -7,7 +7,7 @@ class Board:
     
     def __init__(self, window):
         self.h_walls = set()
-        self.v_walls = {(0,0)}  
+        self.v_walls = set()
         self.window = window
     
     def total_walls_count(self):
@@ -30,9 +30,9 @@ class Board:
                 )
                 pygame.draw.rect(self.window, GRID_COLOR, rect, BORDER_WIDTH)
 
-    def draw_player(self, position, color, radius):
-        p_center = center(position)
-        pygame.draw.circle(self.window, color, p_center, radius)
+    def draw_player(self, player, radius):
+        p_center = center(player.position)
+        pygame.draw.circle(self.window, player.color, p_center, radius)
     
     def draw_wall(self, position, orientation, color=WALL_COLOR):
     

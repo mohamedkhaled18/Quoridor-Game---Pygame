@@ -1,5 +1,6 @@
 import pygame
 from Board import Board
+from Player import Player
 from constants import *
 from utils_functions import *
 
@@ -16,7 +17,15 @@ def main():
 
     player1_position = (0, GRID_COL // 2)
     player2_position = (GRID_ROW - 1, GRID_COL // 2)
-    
+
+    PLAYER_WALLS = TOTAL_WALLS // 2
+
+    player1 = Player("green", player1_position, PLAYER1_COLOR, PLAYER_WALLS)
+    player2 = Player("red", player2_position, PLAYER2_COLOR, PLAYER_WALLS)
+    current_player, next_player = player1, player2
+
+    print("the turn now is", current_player.name)
+
     preview_color = LEGAL_WALL_COLOR
     wall_orientation = 'h'
     is_wall_legal = False
@@ -29,7 +38,6 @@ def main():
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
-                
                 
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_h:
@@ -45,11 +53,33 @@ def main():
                     wall_position = pixels_to_wall_position(mouse_position, wall_orientation)
                     
                     if is_wall_legal:
+                        current_player.add_wall(wall_position, wall_orientation)
                         board.add_wall(wall_position, wall_orientation)
+                        print(f"{player1.name} player's walls left: {PLAYER_WALLS - current_player.used_number_of_walls()}")
+                        print(f"{player2.name} player's walls left: {PLAYER_WALLS - next_player.used_number_of_walls()}")
                     
                     elif new_position is not None:
-                        if is_adjacent(player1_position, new_position) and new_position != player2_position:
-                            player1_position = new_position
+                        if is_adjacent(current_player.get_position(), new_position):
+                            if new_position == next_player.get_position():
+                                # Jumping
+                                n_row, n_col = new_position
+                                p_row, p_col = current_player.get_position()
+                                
+                                row_diff = n_row - p_row
+                                # - => upper row
+                                # + => lower row
+                                if row_diff != 0:
+                                    new_position = (new_position[0] + row_diff, new_position[1])
+                                
+                                col_diff = n_col - p_col
+                                # - => left col
+                                # + => right col
+                                if col_diff != 0:
+                                    new_position = (new_position[0], new_position[1] + col_diff)
+
+                            current_player.set_position(new_position)  
+
+                    current_player, next_player = next_player, current_player
         
         mouse_position = pygame.mouse.get_pos()
         wall_position = pixels_to_wall_position(mouse_position, wall_orientation)
@@ -59,15 +89,15 @@ def main():
             preview_color = LEGAL_WALL_COLOR
         else:
             preview_color = ILLEGAL_WALL_COLOR
-            
+        
+        
+        # Rendering
         window.fill(WINDOW_BACKGROUND)
         board.draw_board()
         board.draw_walls()
         board.draw_wall_preview(wall_position, wall_orientation, preview_color)
-        
-        board.draw_player(player1_position, PLAYER1_COLOR, PLAYER_RADIUS)
-        board.draw_player(player2_position, PLAYER2_COLOR, PLAYER_RADIUS)
-        
+        board.draw_player(player1, PLAYER_RADIUS)
+        board.draw_player(player2, PLAYER_RADIUS)        
         pygame.display.update()
 
     pygame.quit()
@@ -75,3 +105,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+    
