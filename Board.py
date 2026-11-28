@@ -6,7 +6,7 @@ from utils_functions import *
 class Board:
     
     def __init__(self, window):
-        self.h_walls = set()
+        self.h_walls = {(5, 5)}
         self.v_walls = set()
         self.window = window
     

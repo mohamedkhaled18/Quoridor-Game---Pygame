@@ -1,3 +1,4 @@
+from constants import GRID_ROW
 
 class Player:
     def __init__(self, name : str, position, color, allowed_number_of_walls = 10):
@@ -5,10 +6,10 @@ class Player:
         self.v_walls = set()
         self.h_walls = set()
         self.color = color
+        self.initial_position = position
         self.position = position
         self.allowed_number_of_walls = allowed_number_of_walls
-        
-    
+
     def set_position(self, position):
         self.position = position
 

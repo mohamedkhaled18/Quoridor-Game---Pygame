@@ -15,8 +15,10 @@ def main():
     
     clock = pygame.time.Clock()
 
-    player1_position = (0, GRID_COL // 2)
-    player2_position = (GRID_ROW - 1, GRID_COL // 2)
+    # player1_position = (0, GRID_COL // 2)
+    # player2_position = (GRID_ROW - 1, GRID_COL // 2)
+    player1_position = (5, 5)
+    player2_position = (6, 5)
 
     PLAYER_WALLS = TOTAL_WALLS // 2
 
@@ -29,6 +31,7 @@ def main():
     preview_color = LEGAL_WALL_COLOR
     wall_orientation = 'h'
     is_wall_legal = False
+    is_at_bounds = False
 
     running = True
     
@@ -48,7 +51,7 @@ def main():
             if event.type == pygame.MOUSEBUTTONDOWN:
                 if event.button == 1:
                     mouse_position = event.pos
-                    
+                    old_position = current_player.get_position()
                     new_position = pixels_to_cells(mouse_position)
                     wall_position = pixels_to_wall_position(mouse_position, wall_orientation)
                     
@@ -61,22 +64,29 @@ def main():
                     elif new_position is not None:
                         if is_adjacent(current_player.get_position(), new_position):
                             if new_position == next_player.get_position():
+                                row, col = new_position
                                 # Jumping
                                 n_row, n_col = new_position
                                 p_row, p_col = current_player.get_position()
+                                row_diff, col_diff = 0, 0
                                 
-                                row_diff = n_row - p_row
-                                # - => upper row
-                                # + => lower row
-                                if row_diff != 0:
-                                    new_position = (new_position[0] + row_diff, new_position[1])
+                                if 0 < row < GRID_ROW - 1:
+                                    # - => upper row
+                                    # + => lower row
+                                    row_diff = n_row - p_row
+                                if 0 < col < GRID_COL - 1:
+                                    # - => left col
+                                    # + => right col
+                                    col_diff = n_col - p_col
                                 
-                                col_diff = n_col - p_col
-                                # - => left col
-                                # + => right col
-                                if col_diff != 0:
-                                    new_position = (new_position[0], new_position[1] + col_diff)
-
+                                if row_diff + col_diff != 0:
+                                    if row_diff != 0:
+                                        new_position = (new_position[0] + row_diff, new_position[1])
+                                    if col_diff != 0:
+                                        new_position = (new_position[0], new_position[1] + col_diff)
+                                else: 
+                                    print("same position")
+                                    new_position = old_position
                             current_player.set_position(new_position)  
 
                     current_player, next_player = next_player, current_player
