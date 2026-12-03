@@ -1,13 +1,38 @@
 from constants import *
 
-def is_adjacent(current_position, new_position):
-    """ده عشان نمنع حتة الdiagonals يكون فوقو تحت و يمين و شمال بس"""
+def is_orthogonal(current_position, new_position):
     curr_row, curr_col = current_position
     new_row, new_col = new_position
     row_diff = abs(new_row - curr_row)
     col_diff = abs(new_col - curr_col)
-    
     return row_diff + col_diff == 1
+
+def get_orthogonal_positions(position):
+    row, col = position
+    
+    positions = [
+        (row + 1, col),
+        (row - 1, col),
+        (row, col + 1),
+        (row, col - 1)
+    ]
+    
+    return positions
+
+def is_inside_board(position):
+    row, col = position    
+    return 0 <= row < GRID_ROW and 0 <= col < GRID_COL
+
+
+
+def get_straight_jumping_position(current_position, new_position):
+    n_row, n_col = new_position
+    o_row, o_col = current_position    
+    row_diff = n_row - o_row
+    col_diff = n_col - o_col
+        
+    return (new_position[0] + row_diff, new_position[1] + col_diff)
+
 
 def pixels_to_cells(pixels):
     mx, my = pixels
