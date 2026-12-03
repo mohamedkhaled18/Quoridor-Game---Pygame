@@ -1,14 +1,11 @@
-import pygame
 from constants import *
 from utils_functions import *
 
-
 class Board:
     
-    def __init__(self, window):
-        self.h_walls = {(5, 5)}
+    def __init__(self):
+        self.h_walls = set()
         self.v_walls = set()
-        self.window = window
     
     def total_walls_count(self):
         return len(self.v_walls) + len(self.h_walls)
@@ -19,53 +16,6 @@ class Board:
         elif orientation == 'v':
             self.v_walls.add(position)
             
-    def draw_board(self):
-        for row in range(GRID_ROW):
-            for col in range(GRID_COL):
-                rect = pygame.Rect(
-                    OFFSET_X + col * SQUARE_SIZE,
-                    OFFSET_Y + row * SQUARE_SIZE,
-                    SQUARE_SIZE,
-                    SQUARE_SIZE,
-                )
-                pygame.draw.rect(self.window, GRID_COLOR, rect, BORDER_WIDTH)
-
-    def draw_player(self, player, radius):
-        p_center = center(player.position)
-        pygame.draw.circle(self.window, player.color, p_center, radius)
-    
-    def draw_wall(self, position, orientation, color=WALL_COLOR):
-    
-        if orientation.lower() not in ['h', 'v']:
-            return
-
-        row, col = position
-        x = OFFSET_X + SQUARE_SIZE * col
-        y = OFFSET_Y + SQUARE_SIZE * row
-        width, height = 0, 0
-        
-        if orientation.lower() == 'h':
-            width = WALL_LENGTH * SQUARE_SIZE
-            height = WALL_THICKNESS
-            y += SQUARE_SIZE - WALL_THICKNESS // 2
-        else:
-            width = WALL_THICKNESS
-            height = WALL_LENGTH * SQUARE_SIZE
-            x += SQUARE_SIZE - WALL_THICKNESS // 2
-            
-        rect = pygame.Rect(x, y , width, height)
-        pygame.draw.rect(self.window, color, rect)
-        
-    def draw_walls(self):
-        for wall in self.v_walls:
-            self.draw_wall(wall, 'v')
-            
-        for wall in self.h_walls:
-            self.draw_wall(wall, 'h')
-            
-    def draw_wall_preview(self, position, orientation, color=LEGAL_WALL_COLOR):
-        if position is not None:
-            self.draw_wall(position, orientation, color)
             
     def is_wall_legal(self, position, orientation):
         # Check count of walls
@@ -102,18 +52,16 @@ class Board:
             if position in self.h_walls:
                 return False
             
-        # Check paths
         return True
     
-    def draw_legal_moves(self, legal_moves):
-        for position in legal_moves:
-            pygame.draw.circle(
-                self.window,
-                LEGAL_MOVE_COLOR,
-                center(position),
-                PLAYER_RADIUS
-            )
-            
+    def remove_wall(self, position, orientation):
+        if orientation == 'h':
+            self.h_walls.discard(position)
+
+        elif orientation == 'v':
+            self.v_walls.discard(position)
+        
+        
     def has_wall_in_between(self, current_position, new_position):
         n_row, n_col = new_position
         c_row, c_col = current_position
@@ -167,6 +115,15 @@ class Board:
             moves.append(position)
         return moves
         
-
-    def is_legal_move(self, current_position, new_position, opponent_position):
+    def is_move_legal(self, current_position, new_position, opponent_position):
         return new_position in self.get_legal_moves(current_position, opponent_position)
+    
+    def get_neighbors(self, position):
+        neighbors = []
+        
+        for pos in get_orthogonal_positions(position):
+            if not is_inside_board(pos) or self.has_wall_in_between(position, pos):
+                continue
+            
+            neighbors.append(pos)
+        return neighbors
