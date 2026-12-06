@@ -4,15 +4,20 @@ from Game.GameState import GameState
 from UI.Renderer import Renderer
 from constants import *
 from utils_functions import *
+from AI.AdversiralSearch import AdversarialSearch
 
+# Player1: human
+# Player2: AI
 
 def main():
     pygame.init()
     
     window = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
     pygame.display.set_caption("Quoridor")
+    
+    game_state= GameState()
+    AI = AdversarialSearch(game_state, 2)
 
-    game_state = GameState()
     renderer = Renderer(window)
 
     clock = pygame.time.Clock()
@@ -41,31 +46,55 @@ def main():
 
             if event.type == pygame.MOUSEBUTTONDOWN:
                 if event.button == 1:
-                    can_place_wall = game_state.place_wall(wall_position, wall_orientation)
-                    new_position = pixels_to_cells(mouse_position)
+                    mouse_position = pygame.mouse.get_pos()
 
-                    horizontal_rect, vertical_rect = renderer.get_wall_control_rects()
-                    
+                    # restart button
                     if game_state.winner is not None:
                         restart_rect = renderer.get_restart_button_rect()
 
                         if restart_rect.collidepoint(mouse_position):
                             game_state = GameState()
+                            ai = AdversarialSearch(game_state, 2)
                             wall_orientation = 'h'
-                            
-                        continue                    
-                
+                            can_place_wall = True
+
+                        continue
+
+                    # human
+                    if game_state.current_player != game_state.player1:
+                        continue
+
+                    horizontal_rect, vertical_rect = renderer.get_wall_control_rects()
+
                     if horizontal_rect.collidepoint(mouse_position):
                         wall_orientation = 'h'
                         continue
-                        
-                    elif vertical_rect.collidepoint(mouse_position):
+
+                    if vertical_rect.collidepoint(mouse_position):
                         wall_orientation = 'v'
                         continue
-                        
-                    if game_state.move_player(new_position):
-                        if game_state.winner != None:
-                            print(f"The winner is {game_state.winner.name}")
+
+                    wall_position = pixels_to_wall_position(
+                        mouse_position,
+                        wall_orientation
+                    )
+
+                    action_done = False
+
+                    if wall_position is not None:
+                        if game_state.place_wall(wall_position, wall_orientation):
+                            action_done = True
+
+                    # If no wall was placed, try moving
+                    if not action_done:
+                        new_position = pixels_to_cells(mouse_position)
+
+                        if game_state.move_player(new_position):
+                            print("Player moved:", new_position)
+
+                    if game_state.winner is not None:
+                        print(f"The winner is {game_state.winner.name}")
+
 
 
         legal_moves = game_state.board.get_legal_moves(
@@ -76,6 +105,20 @@ def main():
         is_wall_legal = game_state.board.is_wall_legal(wall_position, wall_orientation) and can_place_wall
         # not red in blocking path
         preview_color = (LEGAL_WALL_COLOR if is_wall_legal else ILLEGAL_WALL_COLOR)
+
+        # AI Turn
+        if (game_state.winner is None and game_state.current_player == game_state.player2):
+            print("AI is thinking...")
+
+            best_action = AI.get_best_action(False)
+
+            if best_action is not None:
+                game_state.apply_action(best_action)
+                
+                print("AI played:", best_action)
+
+            if game_state.winner is not None:
+                print(f"The winner is {game_state.winner.name}")
 
         # Rendering
         window.fill(WINDOW_BACKGROUND)

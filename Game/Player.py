@@ -21,6 +21,5 @@ class Player:
         if self.number_of_walls > 0:
             self.number_of_walls -= 1
 
-        
     def current_number_of_walls(self):
         return self.number_of_walls
