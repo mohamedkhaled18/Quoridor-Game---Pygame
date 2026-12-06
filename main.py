@@ -26,7 +26,7 @@ def main():
         clock.tick(60)
         
         mouse_position = pygame.mouse.get_pos()
-        wall_position = pixels_to_wall_position(mouse_position, wall_orientation)
+        wall_position = pixels_to_wall_position(mouse_position, wall_orientation) if game_state.board.total_walls_count() < TOTAL_WALLS else None
 
         for event in pygame.event.get():
 
@@ -44,10 +44,28 @@ def main():
                     can_place_wall = game_state.place_wall(wall_position, wall_orientation)
                     new_position = pixels_to_cells(mouse_position)
 
+                    horizontal_rect, vertical_rect = renderer.get_wall_control_rects()
+                    
+                    if game_state.winner is not None:
+                        restart_rect = renderer.get_restart_button_rect()
+
+                        if restart_rect.collidepoint(mouse_position):
+                            game_state = GameState()
+                            wall_orientation = 'h'
+                            
+                        continue                    
+                
+                    if horizontal_rect.collidepoint(mouse_position):
+                        wall_orientation = 'h'
+                        continue
+                        
+                    elif vertical_rect.collidepoint(mouse_position):
+                        wall_orientation = 'v'
+                        continue
+                        
                     if game_state.move_player(new_position):
                         if game_state.winner != None:
                             print(f"The winner is {game_state.winner.name}")
-                            running = False
 
 
         legal_moves = game_state.board.get_legal_moves(
@@ -74,7 +92,26 @@ def main():
 
         renderer.draw_player(game_state.current_player)
         renderer.draw_player(game_state.next_player)
+        
+        renderer.draw_player_panel(
+            game_state.player1,
+            LEFT_PANEL_X,
+            game_state.current_player == game_state.player1
+        )
 
+        renderer.draw_player_panel(
+            game_state.player2,
+            RIGHT_PANEL_X,
+            game_state.current_player == game_state.player2
+        )
+        
+        renderer.draw_wall_controls(wall_orientation)
+        
+        renderer.draw_top_bar(game_state.current_player)
+        
+        if game_state.winner is not None:
+            renderer.draw_winner_screen(game_state.winner)
+        
         pygame.display.update()
 
     pygame.quit()

@@ -12,15 +12,21 @@ class GameState:
         player1_position = (0, GRID_COL // 2)
         player2_position = (GRID_ROW - 1, GRID_COL // 2)
 
-        self.current_player = Player(
+        player1 = Player(
             "green", player1_position,
             PLAYER1_COLOR, GRID_ROW - 1
         )
-
-        self.next_player = Player(
+        
+        player2 = Player(
             "red", player2_position,
             PLAYER2_COLOR, 0
         )
+        
+        self.player1 = player1
+        self.player2 = player2
+        
+        self.current_player = player1
+        self.next_player = player2
         
         self.winner = None
         
