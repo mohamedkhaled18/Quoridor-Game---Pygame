@@ -6,31 +6,24 @@ from copy import deepcopy
 
 
 class GameState:
-
-    def __init__(self):
+    def __init__(self, player1_name = "Player 1", player2_name = "Player 2", vs_ai = False, human_color = "blue"):
         self.board = Board()
-
+        if vs_ai and human_color == "red":
+            player1_name, player2_name = player2_name, player1_name
+        
         player1_position = (0, GRID_COL // 2)
         player2_position = (GRID_ROW - 1, GRID_COL // 2)
 
-        player1 = Player(
-            "blue", player1_position,
-            PLAYER1_COLOR, GRID_ROW - 1
-        )
-        
-        player2 = Player(
-            "red", player2_position,
-            PLAYER2_COLOR, 0
-        )
-        
-        self.player1 = player1
-        self.player2 = player2
-        
-        self.current_player = player1
-        self.next_player = player2
-        
+        self.player1 = Player(player1_name, player1_position, PLAYER1_COLOR, GRID_ROW - 1)
+        self.player2 = Player(player2_name, player2_position, PLAYER2_COLOR, 0)
+
+        self.current_player = self.player1
+        self.next_player = self.player2
+
         self.winner = None
-        
+
+        self.vs_ai = vs_ai
+    
     def switch_turn(self):
         self.current_player, self.next_player = self.next_player, self.current_player
     
@@ -120,11 +113,11 @@ class GameState:
         if AI_distance is None:
             return float("-inf")
         if opponent_distance is None:
-            return float("+nf")
+            return float("inf")
         
         distance_score = opponent_distance - AI_distance
         wall_score = AI_player.current_number_of_walls() - opponent.current_number_of_walls()
 
-        return distance_score + 0.3 * wall_score
+        return distance_score + 0.05 * wall_score
 
 

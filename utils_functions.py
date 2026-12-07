@@ -92,3 +92,31 @@ def center(position):
     cx = OFFSET_X + col * SQUARE_SIZE + SQUARE_SIZE // 2
     cy = OFFSET_Y + row * SQUARE_SIZE + SQUARE_SIZE // 2
     return cx, cy
+
+def create_game(settings):
+    from Game.GameState import GameState
+
+    vs_ai = settings["mode"] == "ai"
+
+    game_state = GameState(
+        settings["player1_name"],
+        settings["player2_name"],
+        vs_ai,
+        settings["selected_color"]
+    )
+
+    human_player = None
+    ai_player = None
+
+    if vs_ai:
+        if settings["selected_color"] == "blue":
+            human_player = game_state.player1
+            ai_player = game_state.player2
+        else:
+            human_player = game_state.player2
+            ai_player = game_state.player1
+
+        game_state.current_player = human_player
+        game_state.next_player = ai_player
+
+    return game_state, human_player, ai_player
