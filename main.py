@@ -6,6 +6,7 @@ from UI.StartScreen import StartScreen
 from constants import *
 from utils_functions import *
 from AI.AIAgent import AIAgent
+from Game.GameState import GameState
 
 def initialize_game(game_config, depth):
     game_state, human_player, ai_player = create_game(game_config)
@@ -119,7 +120,9 @@ def main():
 
                 if not action_done:
                     new_position = pixels_to_cells(mouse_position)
-                    game_state.move_player(new_position)
+
+                    if new_position is not None:
+                        game_state.move_player(new_position)
 
         if not running:
             break
@@ -199,6 +202,26 @@ def main():
 
     pygame.quit()
 
+def test():
+    
+   from AI.AIAgent import AIAgent
+
+game_state = GameState()
+
+original_state = game_state.clone()
+
+agent = AIAgent(game_state, depth=2)
+
+best_action = agent.get_best_action(is_AI_player1=True)
+
+print("Best action:", best_action)
+print("Action is legal:", best_action in game_state.get_legal_actions())
+print("Original state unchanged:",
+      game_state.board.h_walls == original_state.board.h_walls and
+      game_state.board.v_walls == original_state.board.v_walls and
+      game_state.player1.get_position() == original_state.player1.get_position() and
+      game_state.player2.get_position() == original_state.player2.get_position())
+
 
 if __name__ == "__main__":
-    main()
+    test()

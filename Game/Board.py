@@ -22,13 +22,14 @@ class Board:
         if self.total_walls_count() >= TOTAL_WALLS:
             return False
         
-        # Check boundaries
         if position == None or orientation not in ('v', 'h'):
             return False
         
+        # Check boundaries
         row, col = position
-        is_out_of_bounds = col >= GRID_COL - 1 or row >= GRID_ROW - 1
-        if is_out_of_bounds: return False
+        
+        if not (0 <= row < GRID_ROW - 1 and 0 <= col < GRID_COL - 1):
+            return False
         
         # Check overlapping = add another wall on a place has already wall
         v_non_allowd_positions = [(row - 1, col), (row, col) ,(row + 1, col)]

@@ -17,11 +17,12 @@ def minimax(current_state, depth, is_AI_player1, is_AI_turn):
             return current_state.evaluate(is_AI_player1)
 
         if is_AI_turn:
-            initial_score = float("-inf")
+            best_score = float("-inf")
         else:
-            initial_score = float("inf")
+            best_score = float("inf")
 
         actions = current_state.get_legal_actions()
+        valid_action_found = False
 
         if not actions:
             return current_state.evaluate(is_AI_player1)
@@ -31,6 +32,8 @@ def minimax(current_state, depth, is_AI_player1, is_AI_turn):
 
             if not cloned_state.apply_action(action):
                 continue
+        
+            valid_action_found = True
 
             score = minimax(
                 cloned_state,
@@ -40,8 +43,8 @@ def minimax(current_state, depth, is_AI_player1, is_AI_turn):
             )
 
             if is_AI_turn:
-                initial_score = max(initial_score, score)
+                best_score = max(best_score, score)
             else:
-                initial_score = min(initial_score, score)
+                best_score = min(best_score, score)
 
-        return initial_score
+        return current_state.evaluate(is_AI_player1) if not valid_action_found else best_score

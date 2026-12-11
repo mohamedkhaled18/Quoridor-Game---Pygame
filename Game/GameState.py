@@ -69,17 +69,33 @@ class GameState:
             legal_actions.append(("move", legal_move))
         
         # walls
-        for row in range(GRID_ROW):
-            for col in range(GRID_COL):
-                for orientation in ['v', 'h']:
-                    position = (row, col) 
-                    if self.board.is_wall_legal(position, orientation) and shortest_path(self.board, position, self.current_player.goal_row) != None:
-                        legal_actions.append(("wall", position, orientation))
+        if self.current_player.current_number_of_walls() > 0:
+            players = [self.current_player, self.next_player]
+
+            for row in range(GRID_ROW):
+                for col in range(GRID_COL):
+                    position = (row, col)
                         
+                    for orientation in ['v', 'h']:
+                        
+                        if self.board.is_wall_legal(position, orientation):
+                            self.board.add_wall(position, orientation)
+                            
+                            try:
+                                is_valid_paths = []
+                                
+                                for player in players:
+                                    has_valid_path = shortest_path(self.board, player.get_position(), player.goal_row) is not None
+                                    is_valid_paths.append(has_valid_path)
+                                    
+                                if all(is_valid_paths):
+                                    legal_actions.append(("wall", position, orientation))
+                            finally:
+                                self.board.remove_wall(position, orientation)
         return legal_actions
     
     def clone(self):
-        return deepcopy(self)
+            return deepcopy(self)
     
     def apply_action(self, action):
         action_type = action[0]

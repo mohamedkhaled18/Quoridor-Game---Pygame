@@ -1,4 +1,3 @@
-
 from AI.alpha_beta import alpha_beta
 
 class AIAgent:
@@ -7,11 +6,11 @@ class AIAgent:
         self.state = state
         self.depth = depth
 
-
     def get_best_action(self, is_AI_player1):
 
         best_action = None
         best_score = float("-inf")
+        alpha = float("-inf")
 
         actions = self.state.get_legal_actions()
 
@@ -25,11 +24,14 @@ class AIAgent:
                 cloned_state,
                 self.depth - 1,
                 is_AI_player1,
-                False
+                False,
+                alpha=alpha
             )
 
             if score > best_score:
                 best_score = score
                 best_action = action
+
+            alpha = max(alpha, best_score)
 
         return best_action
