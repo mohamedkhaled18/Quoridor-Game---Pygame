@@ -26,6 +26,18 @@ def alpha_beta(
     best_score = float("-inf") if is_AI_turn else float("inf")
 
     actions = current_state.get_legal_actions()
+
+    # Move ordering: try pawn moves that advance toward the moving player's
+    # goal before wall placements. This changes search order, not legal actions.
+    goal_row = current_state.current_player.goal_row
+
+    def action_order_key(action):
+        if action[0] == "move":
+            destination = action[1]
+            return (0, abs(goal_row - destination[0]))
+        return (1, 0)
+
+    actions.sort(key=action_order_key)
     valid_action_found = False
 
     if not actions:
