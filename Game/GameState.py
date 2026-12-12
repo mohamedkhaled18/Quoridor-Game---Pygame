@@ -136,7 +136,11 @@ class GameState:
         if opponent_distance is None:
             return float("inf")
 
-        # Heuristic 1: Distance + remaining walls
+        # Tempo advantage: the player whose turn it is has the initiative.
+        # Keep this smaller than a full square of path-distance advantage.
+        tempo_score = 1 if self.current_player is AI_player else -1
+
+        # Heuristic 1: shortest-path distance + remaining walls + tempo.
         distance_score = opponent_distance - AI_distance
 
         wall_score = (
@@ -144,7 +148,11 @@ class GameState:
             - opponent.current_number_of_walls()
         )
 
-        h1_score = distance_score + 0.05 * wall_score
+        h1_score = (
+            distance_score
+            + 0.05 * wall_score
+            + 0.5 * tempo_score
+        )
 
         if heuristic == "h1":
             return h1_score
