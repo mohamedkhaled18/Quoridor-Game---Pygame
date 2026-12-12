@@ -6,6 +6,8 @@ def alpha_beta(
 ):
 
     if stats is not None:
+        stats.setdefault("nodes", 0)
+        stats.setdefault("pruned_actions", 0)
         stats["nodes"] += 1
 
     # Terminal state
