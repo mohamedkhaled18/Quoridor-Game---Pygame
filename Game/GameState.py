@@ -108,32 +108,62 @@ class GameState:
         
         return False
     
-    def evaluate(self, is_AI_player1):
-        # Instead of AI as an object, we fix it as a fixed player
-        # instaed of recieving it from previous states
-        opponent = (
-            self.player2 if is_AI_player1 else self.player1
-        )
-        AI_player = (
-            self.player1 if is_AI_player1 else self.player2
-        )
+    def evaluate(self, is_AI_player1, heuristic="h1"):
+        opponent = self.player2 if is_AI_player1 else self.player1
+        AI_player = self.player1 if is_AI_player1 else self.player2
 
         if opponent.has_won:
             return float("-inf")
+
         if AI_player.has_won:
             return float("inf")
-        
-        AI_distance = shortest_path(self.board, AI_player.get_position(), AI_player.goal_row)
-        opponent_distance = shortest_path(self.board, opponent.get_position(), opponent.goal_row)
-        
+
+        AI_distance = shortest_path(
+            self.board,
+            AI_player.get_position(),
+            AI_player.goal_row
+        )
+
+        opponent_distance = shortest_path(
+            self.board,
+            opponent.get_position(),
+            opponent.goal_row
+        )
+
         if AI_distance is None:
             return float("-inf")
+
         if opponent_distance is None:
             return float("inf")
-        
+
+        # Heuristic 1: Distance + remaining walls
         distance_score = opponent_distance - AI_distance
-        wall_score = AI_player.current_number_of_walls() - opponent.current_number_of_walls()
 
-        return distance_score + 0.05 * wall_score
+        wall_score = (
+            AI_player.current_number_of_walls()
+            - opponent.current_number_of_walls()
+        )
 
+        h1_score = distance_score + 0.05 * wall_score
+
+        if heuristic == "h1":
+            return h1_score
+
+        # Heuristic 2: Distance + walls + mobility
+        AI_moves = self.board.get_legal_moves(
+            AI_player.get_position(),
+            opponent.get_position()
+        )
+
+        opponent_moves = self.board.get_legal_moves(
+            opponent.get_position(),
+            AI_player.get_position()
+        )
+
+        mobility_score = len(AI_moves) - len(opponent_moves)
+
+        if heuristic == "h2":
+            return h1_score + 0.2 * mobility_score
+
+        raise ValueError("Unknown heuristic")
 

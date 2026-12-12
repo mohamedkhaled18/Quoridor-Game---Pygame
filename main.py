@@ -198,30 +198,13 @@ def main():
             best_action = ai_agent.get_best_action(ai_is_player1)
 
             if best_action is not None:
-                game_state.apply_action(best_action)
+                action_applied = game_state.apply_action(best_action)
+
+                if not action_applied:
+                    print("AI failed to apply the selected action")
 
     pygame.quit()
 
-def test():
-    
-   from AI.AIAgent import AIAgent
-
-game_state = GameState()
-
-original_state = game_state.clone()
-
-agent = AIAgent(game_state, depth=2)
-
-best_action = agent.get_best_action(is_AI_player1=True)
-
-print("Best action:", best_action)
-print("Action is legal:", best_action in game_state.get_legal_actions())
-print("Original state unchanged:",
-      game_state.board.h_walls == original_state.board.h_walls and
-      game_state.board.v_walls == original_state.board.v_walls and
-      game_state.player1.get_position() == original_state.player1.get_position() and
-      game_state.player2.get_position() == original_state.player2.get_position())
-
 
 if __name__ == "__main__":
-    test()
+    main()
