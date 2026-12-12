@@ -1,5 +1,6 @@
 
 import pygame
+from concurrent.futures import ThreadPoolExecutor
 
 from UI.Renderer import Renderer
 from UI.StartScreen import StartScreen
@@ -41,7 +42,11 @@ def main():
     ai_player = None
     ai_agent = None
 
+    difficulty_depths = {"easy": 1, "medium": 2, "hard": 3}
     depth = 2
+
+    executor = ThreadPoolExecutor(max_workers=1)
+    ai_future = None
 
     wall_orientation = 'h'
     running = True
@@ -60,9 +65,13 @@ def main():
 
                 if settings is not None:
                     game_config = settings
+                    depth = difficulty_depths.get(
+                        game_config.get("difficulty", "medium"), 2
+                    )
                     game_state, human_player, ai_player, ai_agent, wall_orientation = initialize_game(
                         game_config, depth
                     )
+                    ai_future = None
                     app_state = "game"
 
                     continue
@@ -90,6 +99,7 @@ def main():
                         game_state, human_player, ai_player, ai_agent, wall_orientation = initialize_game(
                             game_config, depth
                         )
+                        ai_future = None
 
                     continue
 
@@ -131,6 +141,13 @@ def main():
             start_screen.draw()
             pygame.display.update()
             continue
+
+        if ai_future is not None and ai_future.done():
+            best_action = ai_future.result()
+            ai_future = None
+            if best_action is not None and game_state.winner is None:
+                if not game_state.apply_action(best_action):
+                    print("AI failed to apply the selected action")
 
         mouse_position = pygame.mouse.get_pos()
 
@@ -190,19 +207,22 @@ def main():
 
         pygame.display.update()
     
-        # AI turn
-        if (game_config["mode"] == "ai" and game_state.winner is None and game_state.current_player == ai_player):
-    
+        # Search a snapshot in a worker; only the main thread mutates live state.
+        if (
+            game_config["mode"] == "ai"
+            and game_state.winner is None
+            and game_state.current_player == ai_player
+            and ai_future is None
+        ):
             ai_is_player1 = ai_player == game_state.player1
+            search_agent = AIAgent(game_state.clone(), depth)
+            ai_future = executor.submit(
+                search_agent.get_best_action, ai_is_player1
+            )
 
-            best_action = ai_agent.get_best_action(ai_is_player1)
-
-            if best_action is not None:
-                action_applied = game_state.apply_action(best_action)
-
-                if not action_applied:
-                    print("AI failed to apply the selected action")
-
+    if ai_future is not None:
+        ai_future.cancel()
+    executor.shutdown(wait=False, cancel_futures=True)
     pygame.quit()
 
 
