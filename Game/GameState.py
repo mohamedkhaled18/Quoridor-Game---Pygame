@@ -95,7 +95,7 @@ class GameState:
         return legal_actions
     
     def clone(self):
-            return deepcopy(self)
+        return deepcopy(self)
     
     def apply_action(self, action):
         action_type = action[0]
@@ -136,20 +136,26 @@ class GameState:
         if opponent_distance is None:
             return float("inf")
 
-        # Heuristic 1: Distance + remaining walls
         distance_score = opponent_distance - AI_distance
+
+        turn_advantage_score = (
+            0.5 if self.current_player == AI_player else -0.5
+        )
 
         wall_score = (
             AI_player.current_number_of_walls()
             - opponent.current_number_of_walls()
         )
 
-        h1_score = distance_score + 0.05 * wall_score
+        h1_score = (
+            distance_score
+            + turn_advantage_score
+            + 0.05 * wall_score
+        )
 
         if heuristic == "h1":
             return h1_score
 
-        # Heuristic 2: Distance + walls + mobility
         AI_moves = self.board.get_legal_moves(
             AI_player.get_position(),
             opponent.get_position()
@@ -166,4 +172,3 @@ class GameState:
             return h1_score + 0.2 * mobility_score
 
         raise ValueError("Unknown heuristic")
-

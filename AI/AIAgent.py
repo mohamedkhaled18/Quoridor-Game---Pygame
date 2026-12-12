@@ -1,13 +1,13 @@
 from AI.alpha_beta import alpha_beta
 
-class AIAgent:
 
-    def __init__(self, state, depth):
+class AIAgent:
+    def __init__(self, state, depth, heuristic="h1"):
         self.state = state
         self.depth = depth
+        self.heuristic = heuristic
 
     def get_best_action(self, is_AI_player1):
-
         best_action = None
         best_score = float("-inf")
         alpha = float("-inf")
@@ -25,7 +25,8 @@ class AIAgent:
                 self.depth - 1,
                 is_AI_player1,
                 False,
-                alpha=alpha
+                alpha=alpha,
+                heuristic=self.heuristic
             )
 
             if score > best_score:
