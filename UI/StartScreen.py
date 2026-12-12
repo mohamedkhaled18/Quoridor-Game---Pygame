@@ -23,11 +23,16 @@ class StartScreen:
         self.selected_input = None
 
         self.selected_color = "blue"
+        self.difficulty = "medium"
 
         self.ai_button = pygame.Rect(250, 220, 300, 65)
         self.two_players_button = pygame.Rect(650, 220, 300, 65)
 
-        self.start_button = pygame.Rect(400, 570, 400, 65)
+        self.easy_button = pygame.Rect(260, 535, 200, 50)
+        self.medium_button = pygame.Rect(500, 535, 200, 50)
+        self.hard_button = pygame.Rect(740, 535, 200, 50)
+
+        self.start_button = pygame.Rect(400, 640, 400, 65)
 
         self.player1_input = pygame.Rect(300, 370, 600, 50)
         self.player2_input = pygame.Rect(300, 470, 600, 50)
@@ -105,6 +110,23 @@ class StartScreen:
                 "Rose",
                 self.selected_color == "red",
                 PLAYER2_COLOR
+            )
+
+            self.draw_text(
+                "AI Difficulty",
+                self.label_font,
+                WALL_TEXT_COLOR,
+                (600, 515)
+            )
+
+            self.draw_mode_button(
+                self.easy_button, "Easy", self.difficulty == "easy"
+            )
+            self.draw_mode_button(
+                self.medium_button, "Medium", self.difficulty == "medium"
+            )
+            self.draw_mode_button(
+                self.hard_button, "Hard", self.difficulty == "hard"
             )
 
         else:
@@ -247,6 +269,15 @@ class StartScreen:
                 elif self.red_button.collidepoint(mouse_pos):
                     self.selected_color = "red"
 
+                elif self.easy_button.collidepoint(mouse_pos):
+                    self.difficulty = "easy"
+
+                elif self.medium_button.collidepoint(mouse_pos):
+                    self.difficulty = "medium"
+
+                elif self.hard_button.collidepoint(mouse_pos):
+                    self.difficulty = "hard"
+
             if self.start_button.collidepoint(mouse_pos):
                 player1_name = self.player1_name.strip() or "Player 1"
 
@@ -259,7 +290,8 @@ class StartScreen:
                     "mode": self.mode,
                     "player1_name": player1_name,
                     "player2_name": player2_name,
-                    "selected_color": self.selected_color
+                    "selected_color": self.selected_color,
+                    "difficulty": self.difficulty
                 }
                 
         elif event.type == pygame.TEXTINPUT:
