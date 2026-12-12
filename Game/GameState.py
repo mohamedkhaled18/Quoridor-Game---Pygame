@@ -2,7 +2,6 @@ from Game.Board import Board
 from Game.Player import Player
 from Game.pathfinding import shortest_path
 from constants import *
-from copy import deepcopy
 
 
 class GameState:
@@ -95,7 +94,45 @@ class GameState:
         return legal_actions
     
     def clone(self):
-            return deepcopy(self)
+        cloned = GameState(
+            self.player1.name,
+            self.player2.name,
+            self.vs_ai
+        )
+
+        cloned.board.h_walls = set(self.board.h_walls)
+        cloned.board.v_walls = set(self.board.v_walls)
+
+        def copy_player(player):
+            copied = Player(
+                player.name,
+                player.position,
+                player.color,
+                player.goal_row,
+                player.current_number_of_walls()
+            )
+            copied.initial_position = player.initial_position
+            copied.has_won = player.has_won
+            return copied
+
+        cloned.player1 = copy_player(self.player1)
+        cloned.player2 = copy_player(self.player2)
+
+        cloned.current_player = (
+            cloned.player1 if self.current_player is self.player1
+            else cloned.player2
+        )
+        cloned.next_player = (
+            cloned.player1 if self.next_player is self.player1
+            else cloned.player2
+        )
+        cloned.winner = (
+            cloned.player1 if self.winner is self.player1
+            else cloned.player2 if self.winner is self.player2
+            else None
+        )
+
+        return cloned
     
     def apply_action(self, action):
         action_type = action[0]
