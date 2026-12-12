@@ -39,7 +39,10 @@ Quoridor/
 │   ├── AIAgent.py
 │   ├── minimax.py
 │   └── alpha_beta.py
-│   
+├── Experiments/
+│   ├── experiment.py
+│   ├── 
+│   └── 
 │
 ├── Game/
 │   ├── Board.py

@@ -11,7 +11,7 @@ TEST_RUNS = 5
 state = GameState()
 
 for heuristic in ["h1", "h2"]:
-    print(f"\n========== Testing {heuristic.upper()} ==========")
+    print(f"\nTesting {heuristic.upper()}")
     
     for depth in [1, 2, 3]:
         minimax_times = []
@@ -74,14 +74,14 @@ for heuristic in ["h1", "h2"]:
             print("Minimax score:", score1)
             print("Alpha-Beta score:", score2)
 
-        print("\n---------- Averages ----------")
+        print("\nAverages:")
 
-        print("Minimax average time:", mean(minimax_times) * 1000)
-        print("Alpha-Beta average time:", mean(alpha_beta_times) * 1000)
+        print(f"Minimax average time: {mean(minimax_times) * 1000}")
+        print(f"Alpha-Beta average time: {mean(alpha_beta_times) * 1000}")
 
-        print("Minimax average nodes:", mean(minimax_nodes))
-        print("Alpha-Beta average nodes:", mean(alpha_beta_nodes))
+        print(f"Minimax average nodes: {mean(minimax_nodes)}")
+        print(f"Alpha-Beta average nodes: {mean(alpha_beta_nodes)}")
 
-        print("Average pruned actions:", mean(pruned_actions))
+        print(f"Average pruned actions: {mean(pruned_actions)}")
 
-        print("Scores match:", minimax_scores == alpha_beta_scores)
+        print(f"Scores match: {minimax_scores == alpha_beta_scores}")
