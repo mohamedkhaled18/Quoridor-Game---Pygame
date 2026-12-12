@@ -4,7 +4,7 @@ import random
 from Game.GameState import GameState
 from AI.AIAgent import AIAgent
 
-NUM_GAMES = 5
+NUM_GAMES = 10
 AI_DEPTH = 2
 MAX_TURNS = 200
 
