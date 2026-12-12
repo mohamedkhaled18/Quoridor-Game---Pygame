@@ -39,10 +39,12 @@ Quoridor/
 │   ├── AIAgent.py
 │   ├── minimax.py
 │   └── alpha_beta.py
+│
 ├── Experiments/
-│   ├── experiment.py
-│   ├── 
-│   └── 
+│   ├── minimax_vs_alpha_beta.py
+│   ├── experiment_vs_random.py
+│   ├── experiment_vs_greedy.py
+│   └── h1_vs_h2.py
 │
 ├── Game/
 │   ├── Board.py
@@ -56,7 +58,9 @@ Quoridor/
 │
 ├── constants.py
 ├── utils_functions.py
-└── main.py
+├── main.py
+├── testReport.md
+└── .gitignore
 ```
 
 ## Installation and Execution
