@@ -59,7 +59,7 @@ def alpha_beta(
 
         if alpha >= beta:
             if stats is not None:
-                stats["pruned"] += len(actions) - index - 1
+                stats["pruned_actions"] += len(actions) - index - 1
             break
 
     if not valid_action_found:
